@@ -3,8 +3,8 @@ import tailwindcss from '@tailwindcss/vite'
 // GitHub Pages 주소: https://hj-sphere.github.io/hj_2027/
 const baseURL = process.env.NODE_ENV === 'production' ? '/hj_2027/' : '/'
 
-// 화면이 그려지기 전에 테마를 정해 깜빡임을 막는다
-const themeInit = `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})()`
+// 기본은 어두운 화면. 밝은 화면을 고른 사람만 화면이 그려지기 전에 바꿔 깜빡임을 막는다
+const themeInit = `(function(){try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.remove('dark')}catch(e){}})()`
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-01',
@@ -14,7 +14,7 @@ export default defineNuxtConfig({
   app: {
     baseURL,
     head: {
-      htmlAttrs: { lang: 'ko' },
+      htmlAttrs: { lang: 'ko', class: 'dark' },
       title: '김효주 | 웹 퍼블리셔 포트폴리오',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
