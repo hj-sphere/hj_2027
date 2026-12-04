@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { eras, kindLabel, type Kind } from '~/data/history'
+import { eras, kindLabel, type HistoryItem, type Kind } from '~/data/history'
 import { visibleProjects } from '~/data/projects'
 
 const { selectedRepo } = usePortfolio()
@@ -8,6 +8,16 @@ const years = useState<number>('years')
 const linked = new Set(visibleProjects.map(p => p.repo))
 const kinds = Object.keys(kindLabel) as Kind[]
 const color = (kind: Kind) => ({ '--k': `var(--k-${kind})` })
+// 종류가 하나든 여러 개든 목록으로 바꾼다. 점 색은 첫 번째 종류를 따른다
+const kindsOf = (it: HistoryItem) => [it.kind].flat()
+
+// 정렬: 데이터는 최신순으로 적혀 있고, 오래된순이면 회사와 작업을 모두 뒤집는다
+const order = ref<'new' | 'old'>('new')
+const orders = [{ key: 'new', label: '최신순' }, { key: 'old', label: '오래된순' }] as const
+const sorted = computed(() => order.value === 'new'
+  ? eras
+  : [...eras].reverse().map(era => ({ ...era, items: [...era.items].reverse() })))
+watch(order, () => nextTick(measure))
 
 const root = ref<HTMLElement | null>(null)
 const rail = ref<HTMLElement | null>(null)
@@ -51,11 +61,15 @@ onUnmounted(() => {
 
 <template>
   <div ref="root" :class="{ ready }">
-    <h2 id="history-title" class="text-[clamp(1.75rem,4vw,2.75rem)] font-extrabold tracking-tight">경력</h2>
-    <p class="mt-3 leading-relaxed text-sub">2015년부터 {{ years }}년 동안 함께한 회사와 작업입니다.<br>최신순으로 적었습니다.</p>
-    <ul class="mt-5 flex flex-wrap gap-2" aria-label="작업 종류">
-      <li v-for="k in kinds" :key="k" class="pill" :style="color(k)">{{ kindLabel[k] }}</li>
-    </ul>
+    <h2 id="history-title" class="text-[clamp(1.75rem,4vw,2.75rem)] font-extrabold tracking-tight">경력 <span class="text-sub">({{ years }}년)</span></h2>
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+      <ul class="flex flex-wrap gap-2" aria-label="작업 종류">
+        <li v-for="k in kinds" :key="k" class="pill" :style="color(k)">{{ kindLabel[k] }}</li>
+      </ul>
+      <div class="flex rounded-lg border border-line p-1" role="group" aria-label="정렬">
+        <button v-for="o in orders" :key="o.key" type="button" class="h-8 rounded-md px-3 text-sm" :class="order === o.key ? 'bg-hover font-semibold' : 'text-sub'" :aria-pressed="order === o.key" @click="order = o.key">{{ o.label }}</button>
+      </div>
+    </div>
 
     <ol ref="rail" class="relative mt-12 pl-10 sm:pl-14">
       <!-- 세로선: 회색 바탕 위에 스크롤만큼 파란 선이 채워진다 -->
@@ -63,7 +77,7 @@ onUnmounted(() => {
         <span class="absolute inset-0 origin-top bg-accent" :style="{ transform: `scaleY(${progress})` }" />
       </span>
 
-      <li v-for="era in eras" :key="era.company + era.period" class="reveal relative pb-16 last:pb-2">
+      <li v-for="era in sorted" :key="era.company + era.period" class="reveal relative pb-16 last:pb-2">
         <span class="era-dot absolute -left-10 -top-1 grid size-8 place-items-center rounded-full border-2 border-accent bg-panel text-accent sm:-left-14 sm:size-12" aria-hidden="true">
           <span v-if="era.current" class="absolute inset-0 animate-ping rounded-full bg-accent/30" />
           <span class="size-2.5 rounded-full bg-current sm:size-3.5" />
@@ -81,13 +95,13 @@ onUnmounted(() => {
         </div>
 
         <ul class="relative mt-5 space-y-1">
-          <li v-for="it in era.items" :key="it.title" class="reveal relative">
-            <span class="dot absolute -left-7.25 top-3.75 size-2.5 rounded-full ring-4 ring-panel sm:-left-9.25" :style="{ background: `var(--k-${it.kind})` }" aria-hidden="true" />
+          <li v-for="it in era.items" :id="it.repo && linked.has(it.repo) ? `h-${it.repo}` : undefined" :key="it.title" class="reveal relative">
+            <span class="dot absolute -left-7.25 top-3.75 size-2.5 rounded-full ring-4 ring-panel sm:-left-9.25" :style="{ background: `var(--k-${kindsOf(it)[0]})` }" aria-hidden="true" />
 
             <details v-if="it.group" class="group">
               <summary class="row cursor-pointer list-none hover:bg-hover [&::-webkit-details-marker]:hidden">
                 <span class="date">{{ it.date }}</span>
-                <span class="pill" :style="color(it.kind)">{{ kindLabel[it.kind] }}</span>
+                <span v-for="k in kindsOf(it)" :key="k" class="pill" :style="color(k)">{{ kindLabel[k] }}</span>
                 <span class="min-w-0 flex-1 font-medium">{{ it.title }} <span class="text-sub">{{ it.group.length }}곳</span></span>
                 <AppIcon name="chevron" class="text-sub transition-transform group-open:rotate-180" />
               </summary>
@@ -96,9 +110,9 @@ onUnmounted(() => {
               </ul>
             </details>
 
-            <button v-else-if="it.repo && linked.has(it.repo)" type="button" class="row w-full text-left hover:bg-hover" @click="selectedRepo = it.repo ?? null">
+            <button v-else-if="it.repo && linked.has(it.repo)" type="button" class="row w-full text-left" :class="selectedRepo === it.repo ? 'bg-hover ring-1 ring-accent' : 'hover:bg-hover'" :aria-current="selectedRepo === it.repo || undefined" @click="selectedRepo = it.repo ?? null">
               <span class="date">{{ it.date }}</span>
-              <span class="pill" :style="color(it.kind)">{{ kindLabel[it.kind] }}</span>
+              <span v-for="k in kindsOf(it)" :key="k" class="pill" :style="color(k)">{{ kindLabel[k] }}</span>
               <span class="min-w-0 flex-1 font-medium">{{ it.title }}<span v-if="it.outsource" class="outsource">외주 · {{ it.outsource }}</span></span>
               <AppIcon name="arrow" class="text-sub" />
               <span class="sr-only">작업물 상세 보기</span>
@@ -106,7 +120,7 @@ onUnmounted(() => {
 
             <div v-else class="row">
               <span class="date">{{ it.date }}</span>
-              <span class="pill" :style="color(it.kind)">{{ kindLabel[it.kind] }}</span>
+              <span v-for="k in kindsOf(it)" :key="k" class="pill" :style="color(k)">{{ kindLabel[k] }}</span>
               <span class="min-w-0 flex-1 font-medium">{{ it.title }}<span v-if="it.outsource" class="outsource">외주 · {{ it.outsource }}</span></span>
             </div>
           </li>

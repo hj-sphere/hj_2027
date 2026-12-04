@@ -27,6 +27,8 @@
   --accent: #1f5eff;
   --on-accent: #ffffff;
   --dot: #d3d8df;
+  /* 첫 화면 문장의 강조 색 (테마 파랑과 어울리는 민트) */
+  --highlight: #0f9488;
   /* 연혁의 작업 종류 색 */
   --k-build: var(--accent);
   --k-operation: #0b8f63;
@@ -44,6 +46,7 @@
   --accent: #6f9bff;
   --on-accent: #0b1020;
   --dot: #282d35;
+  --highlight: #5eead4;
   --k-operation: #3fd39a;
   --k-accessibility: #b49cff;
   --k-prototype: #f5b44a;
@@ -59,6 +62,10 @@
   background-color: var(--canvas);
   background-image: radial-gradient(var(--dot) 1px, transparent 1px);
   background-size: 20px 20px;
+}
+@utility hl {
+  color: var(--highlight);
+  font-weight: 600;
 }
 @utility scroll-thin {
   scrollbar-width: thin;

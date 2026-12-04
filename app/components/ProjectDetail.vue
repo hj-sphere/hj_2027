@@ -14,7 +14,7 @@ defineEmits<{ close: [] }>()
     <ProjectThumb :project="project" />
     <div class="space-y-5 p-4">
       <div>
-        <VisibilityBadge :value="project.visibility" />
+        <VisibilityBadge :value="project.isPublic ? 'public' : 'private'" />
         <h2 class="mt-2 text-lg font-bold leading-snug">{{ project.title }}</h2>
         <p v-if="project.desc !== project.title" class="mt-1.5 text-sm leading-relaxed text-sub">{{ project.desc }}</p>
       </div>
@@ -26,7 +26,7 @@ defineEmits<{ close: [] }>()
       <div class="space-y-2">
         <a v-if="project.url" :href="project.url" target="_blank" rel="noopener" class="flex h-11 items-center justify-center gap-2 rounded-lg bg-accent font-semibold text-on-accent">작업물 보기 <AppIcon name="out" /></a>
         <p v-else class="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-hover px-3 text-sm text-sub">
-          <template v-if="project.visibility === 'private'"><AppIcon name="lock" /> 비공개 작업물입니다</template>
+          <template v-if="!project.isPublic"><AppIcon name="lock" /> 비공개 작업물입니다</template>
           <template v-else>공개된 페이지가 없습니다</template>
         </p>
         <a v-if="project.site" :href="project.site" target="_blank" rel="noopener" class="flex h-11 items-center justify-center gap-2 rounded-lg border border-line text-sm hover:bg-hover">운영 사이트 <AppIcon name="out" /></a>

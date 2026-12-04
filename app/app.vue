@@ -5,12 +5,16 @@ import type { Filter } from '~/composables/usePortfolio'
 const { query, filter, selectedRepo, selected, list } = usePortfolio()
 // 빌드할 때 계산한 값을 브라우저에서도 그대로 쓴다
 const years = useState('years', () => Math.floor((Date.now() - new Date(profile.since).getTime()) / (1000 * 60 * 60 * 24 * 365)))
-const privateCount = projects.filter(p => p.visibility === 'private').length
+const privateCount = projects.filter(p => !p.isPublic).length
 const filters: { key: Filter, label: string, count: number }[] = [
   { key: 'all', label: '전체', count: projects.length },
   { key: 'public', label: '공개', count: projects.length - privateCount },
   { key: 'private', label: '비공개', count: privateCount },
 ]
+// 화면에서 숨긴 영역. true로 바꾸면 다시 보인다
+const show = {
+  cards: false, // 가운데 작업물 카드 목록 (필터, 검색 포함)
+}
 const sheet = ref<HTMLElement | null>(null)
 const isDesktop = ref(true)
 let lastFocus: HTMLElement | null = null
@@ -20,7 +24,9 @@ function close() {
 }
 function pick(repo: string) {
   selectedRepo.value = repo
-  document.getElementById(`p-${repo}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  // 카드 목록을 다시 보여 줘도 경력 쪽으로 간다. 경력에 없는 작업만 카드로 간다
+  const target = document.getElementById(`h-${repo}`) ?? document.getElementById(`p-${repo}`)
+  target?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 }
 function toggleTheme() {
   const dark = document.documentElement.classList.toggle('dark')
@@ -69,7 +75,7 @@ onUnmounted(() => {
 
 <template>
   <div class="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
-    <a href="#works" class="sr-only focus:not-sr-only focus:fixed! focus:left-2 focus:top-2 focus:z-50 focus:bg-panel focus:p-3!">작업물 바로가기</a>
+    <a href="#history" class="sr-only focus:not-sr-only focus:fixed! focus:left-2 focus:top-2 focus:z-50 focus:bg-panel focus:p-3!">경력 바로가기</a>
 
     <header class="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-line bg-panel px-4">
       <a href="#top" class="flex items-center gap-2.5 font-semibold">
@@ -90,7 +96,7 @@ onUnmounted(() => {
         <ul class="scroll-thin min-h-0 flex-1 overflow-y-auto px-2 pb-4 pt-1">
           <li v-for="p in list" :key="p.repo">
             <button type="button" class="flex h-9 w-full items-center gap-2 rounded-md px-2 text-left text-sm" :class="selectedRepo === p.repo ? 'bg-accent text-on-accent' : 'hover:bg-hover'" @click="pick(p.repo)">
-              <AppIcon :name="p.visibility === 'private' ? 'lock' : 'frame'" class="size-3.5! opacity-70" />
+              <AppIcon :name="!p.isPublic ? 'lock' : 'frame'" class="size-3.5! opacity-70" />
               <span class="truncate">{{ p.title }}</span>
             </button>
           </li>
@@ -104,17 +110,26 @@ onUnmounted(() => {
             <p class="mb-1.5 flex items-center gap-1.5 font-mono text-xs text-accent"><AppIcon name="frame" class="size-3!" />README</p>
             <div class="relative bg-panel px-5 py-8 ring-2 ring-accent sm:px-10 sm:py-12">
               <SelectionHandles />
-              <h1 class="text-[clamp(2rem,5vw,4rem)] font-extrabold leading-[1.15] tracking-tight">{{ profile.role }} <span class="text-accent">포트폴리오</span></h1>
-              <p class="mt-5 max-w-xl leading-relaxed text-sub">웹 호환성과 접근성을 지키는 마크업을 만듭니다.<br>작업물을 최신순으로 모았습니다.</p>
-              <dl class="mt-7 flex flex-wrap gap-x-10 gap-y-4">
-                <div><dt class="text-sm text-sub">경력</dt><dd class="text-2xl font-bold"><a href="#history" class="group inline-flex items-center gap-1 underline-offset-4 hover:text-accent hover:underline">{{ years }}년 차<AppIcon name="down" class="size-5! text-accent transition-transform group-hover:translate-y-1" /><span class="sr-only">경력 보기</span></a></dd></div>
-                <div><dt class="text-sm text-sub">작업물</dt><dd class="text-2xl font-bold">{{ projects.length }}개</dd></div>
-                <div><dt class="text-sm text-sub">작업 시기</dt><dd class="text-2xl font-bold">{{ projects.at(-1)?.year }} - {{ projects[0]?.year }}</dd></div>
-              </dl>
+              <h1 class="text-[clamp(1.75rem,3.5vw,2.75rem)] font-extrabold leading-[1.2] tracking-tight">{{ profile.role }} <span class="text-accent">포트폴리오</span></h1>
+              <p class="mt-4 max-w-xl leading-relaxed text-sub"><strong class="hl">구축</strong>부터 <strong class="hl">운영</strong>, <strong class="hl">웹 접근성</strong> 인증까지 다양한 프로젝트 경험을 바탕으로<br>고객사 니즈에 맞춘 <strong class="hl">UI</strong>를 구현하고 최적의 <strong class="hl">UX</strong>를 제공합니다.</p>
+
+              <!-- 일하는 방식, 사용 기술 -->
+              <div class="mt-8 grid gap-8 border-t border-line pt-8 md:grid-cols-2 md:gap-10">
+                <section aria-labelledby="way-title">
+                  <h2 id="way-title" class="text-sm font-semibold">일하는 방식</h2>
+                  <dl class="mt-3 space-y-3 text-sm">
+                    <div v-for="s in profile.strengths" :key="s.name"><dt class="font-medium text-accent">{{ s.name }}</dt><dd class="mt-0.5 leading-relaxed text-sub">{{ s.text }}</dd></div>
+                  </dl>
+                </section>
+                <section aria-labelledby="skill-title">
+                  <h2 id="skill-title" class="text-sm font-semibold">사용 기술</h2>
+                  <ul class="mt-3 flex flex-wrap gap-1.5"><li v-for="s in profile.skills" :key="s" class="rounded-md bg-hover px-2 py-1 text-xs">{{ s }}</li></ul>
+                </section>
+              </div>
             </div>
           </section>
 
-          <section id="works" class="scroll-mt-16 pt-10" aria-label="작업물">
+          <section v-if="show.cards" id="works" class="scroll-mt-16 pt-10" aria-label="작업물">
             <div class="mb-6 flex flex-wrap items-center gap-3">
               <div class="flex rounded-lg border border-line bg-panel p-1" role="group" aria-label="공개 여부로 보기">
                 <button v-for="f in filters" :key="f.key" type="button" class="h-8 rounded-md px-3 text-sm" :class="filter === f.key ? 'bg-hover font-semibold' : 'text-sub'" :aria-pressed="filter === f.key" @click="filter = f.key">{{ f.label }} {{ f.count }}</button>
@@ -137,14 +152,22 @@ onUnmounted(() => {
             </div>
           </section>
 
-          <section class="mt-12 border border-line bg-panel xl:hidden" aria-label="소개와 연락처"><ProfilePanel /></section>
+          <section class="mt-12 border border-line bg-panel xl:hidden" aria-label="연락처"><ProfilePanel /></section>
         </div>
       </main>
 
       <!-- 오른쪽: 상세 (넓은 화면) -->
-      <aside class="scroll-thin hidden w-80 shrink-0 overflow-y-auto border-l border-line bg-panel xl:block" aria-label="상세 정보">
-        <ProjectDetail v-if="selected" :project="selected" @close="close" />
-        <ProfilePanel v-else />
+      <aside class="hidden w-80 shrink-0 flex-col border-l border-line bg-panel xl:flex" aria-label="상세 정보">
+        <!-- 위: 상세 또는 안내 (내용이 길면 이 부분만 스크롤) -->
+        <div class="scroll-thin min-h-0 flex-1 overflow-y-auto">
+          <ProjectDetail v-if="selected" :project="selected" @close="close" />
+          <template v-else>
+            <p class="flex gap-2 border-b border-line p-4 text-sm leading-relaxed text-sub"><AppIcon name="info" class="mt-0.5 text-accent" /><span>왼쪽 목록이나 경력에서 작업목록을 클릭 시<br>상세화면이 여기에 노출됩니다.</span></p>
+            <ProfilePanel />
+          </template>
+        </div>
+        <!-- 아래: 상세가 열려 있을 때 연락처를 패널 하단에 고정 -->
+        <div v-if="selected" class="shrink-0 border-t border-line"><ProfilePanel /></div>
       </aside>
     </div>
 

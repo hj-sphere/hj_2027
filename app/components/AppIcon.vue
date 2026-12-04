@@ -11,6 +11,7 @@ const paths = {
   arrow: 'M5 12h14M13 6l6 6-6 6',
   chevron: 'M6 9l6 6 6-6',
   down: 'M12 2v20M7 17l5 5 5-5',
+  info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 11v5M12 7.5v.5',
 }
 defineProps<{ name: keyof typeof paths }>()
 </script>

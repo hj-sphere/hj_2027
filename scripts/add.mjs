@@ -34,10 +34,10 @@ const isUrl = s => /^https?:\/\//.test(s) ? '' : 'http:// 또는 https://로 시
 
 console.log('\n작업물을 추가합니다. 그만두려면 Ctrl+C를 누르세요.\n')
 
-const repo = await ask('저장소 이름', {
+const repo = await ask('아이디 (영문, 저장소가 있으면 저장소 이름)', {
   required: true,
   check: s => !/^[\w.-]+$/.test(s) ? '영문, 숫자, - _ . 만 쓸 수 있습니다.'
-    : source.includes(`repo: ${quote(s)},`) ? '이미 있는 저장소입니다.' : '',
+    : source.includes(`repo: ${quote(s)},`) ? '이미 있는 아이디입니다.' : '',
 })
 const title = await ask('제목', { required: true })
 const desc = await ask('설명', { fallback: title })
@@ -47,7 +47,7 @@ const publishing = await ask('퍼블리싱 기간')
 const tags = await ask('기술 (쉼표로 구분, 예: Vue, SCSS)', { required: true })
 const open = await ask('공개할까요? (y/n)', { fallback: 'y', check: s => /^[yn]$/i.test(s) ? '' : 'y 또는 n을 입력해 주세요.' })
 const isPublic = open.toLowerCase() === 'y'
-const url = isPublic ? await ask('작업물 링크', { check: isUrl }) : ''
+const url = await ask('작업물 보기 링크', { check: isUrl })
 const site = await ask('운영 사이트 주소', { check: isUrl })
 const thumb = await ask('썸네일 파일 이름 (.webp 빼고)')
 rl.close()
@@ -60,7 +60,7 @@ const fields = [
   ['period', period && quote(period)],
   ['publishing', publishing && quote(publishing)],
   ['tags', `[${tags.split(',').map(s => s.trim()).filter(Boolean).map(quote).join(', ')}]`],
-  ['visibility', quote(isPublic ? 'public' : 'private')],
+  ['isPublic', String(isPublic)],
   ['hidden', 'false'],
   ['url', url && quote(url)],
   ['site', site && quote(site)],

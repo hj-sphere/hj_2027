@@ -4,14 +4,15 @@ export type Kind = 'build' | 'operation' | 'accessibility' | 'prototype'
 export const kindLabel: Record<Kind, string> = {
   build: '구축',
   operation: '유지보수',
-  accessibility: '접근성',
+  accessibility: '웹 접근성',
   prototype: '프로토타입',
 }
 
 export interface HistoryItem {
   date: string
   title: string
-  kind: Kind
+  /** 종류. 여러 개면 ['build', 'operation']처럼 적는다 */
+  kind: Kind | Kind[]
   /** projects.ts의 저장소 이름. 있으면 눌러서 작업물 상세를 연다 */
   repo?: string
   /** 여러 곳을 한 줄로 묶을 때 목록 */
@@ -54,7 +55,7 @@ export const eras: Era[] = [
     period: '2022.02 - 2024.12',
     type: '프리랜서',
     items: [
-      { date: '2023.05 - 2024.11', title: '차세대 형사사법정보시스템 구축 (모바일 KICS)', kind: 'build' },
+      { date: '2023.05 - 2024.11', title: '차세대 형사사법정보시스템 구축 (모바일 KICS)', kind: 'build', repo: 'kics' },
       { date: '2023.04 - 2023.07', title: 'MICE 미팅 사용자', kind: 'build', repo: 'mice-meeting' },
       { date: '2023.02 - 2023.04', title: 'MICE산업지식활용게시판', kind: 'build', repo: 'mice-front' },
       { date: '2023.02 - 2023.03', title: '메타버스 빌더 웹 대시보드', kind: 'build', repo: 'mice-admin' },
@@ -100,7 +101,7 @@ export const eras: Era[] = [
     period: '2015.10 - 2018.07',
     type: '정직원',
     items: [
-      { date: '2017.08 - 2018.02', title: '(주)프로라이팅 홈페이지 리뉴얼', kind: 'build' },
+      { date: '2015.10 - 2018.07', title: '(주)프로라이팅 홈페이지 운영 및 리뉴얼', kind: ['build', 'operation'], repo: 'prolighting' },
     ],
   },
 ]

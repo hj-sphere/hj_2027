@@ -11,7 +11,7 @@ export function usePortfolio() {
   const list = computed(() => {
     const q = query.value.trim().toLowerCase()
     return projects.filter(p =>
-      (filter.value === 'all' || p.visibility === filter.value)
+      (filter.value === 'all' || (filter.value === 'public') === p.isPublic)
       && (!q || [p.title, p.repo, p.desc, String(p.year), ...p.tags].join(' ').toLowerCase().includes(q)))
   })
   const selected = computed(() => projects.find(p => p.repo === selectedRepo.value) ?? null)

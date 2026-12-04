@@ -22,7 +22,7 @@ const active = computed(() => selectedRepo.value === props.project.repo)
           <p class="mt-1.5 text-sm text-sub">{{ project.year }} · {{ project.tags.join(', ') }}</p>
         </div>
         <a v-if="project.url" :href="project.url" target="_blank" rel="noopener" class="relative z-10 grid size-9 shrink-0 place-items-center rounded-lg text-sub hover:bg-hover hover:text-accent" :aria-label="`${project.title} 새 창으로 열기`"><AppIcon name="out" /></a>
-        <VisibilityBadge v-else-if="project.visibility === 'private'" value="private" />
+        <VisibilityBadge v-else-if="!project.isPublic" value="private" />
       </div>
     </div>
   </article>

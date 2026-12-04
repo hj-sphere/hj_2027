@@ -1,5 +1,5 @@
 export interface Project {
-  /** GitHub 저장소 이름 */
+  /** 작업물 구분용 아이디 (영문). 저장소가 있으면 보통 저장소 이름과 같다 */
   repo: string
   title: string
   desc: string
@@ -11,12 +11,13 @@ export interface Project {
   /** 기간을 저장소 커밋 날짜에서 가져왔으면 true */
   fromCommits?: boolean
   tags: string[]
-  visibility: 'public' | 'private'
+  /** 공개 작업물이면 true, 비공개면 false */
+  isPublic: boolean
   /** true면 사이트에 보이지 않는다 */
   hidden?: boolean
-  /** GitHub Pages 링크 (비공개 저장소는 넣지 않는다) */
+  /** 작업물 보기 링크 (GitHub Pages 등). 없으면 버튼이 나오지 않는다 */
   url?: string
-  /** 실제 운영 사이트 */
+  /** 운영 사이트 링크. 없으면 버튼이 나오지 않는다 */
   site?: string
   /** public/thumbs 파일 이름 */
   thumb?: string
@@ -34,7 +35,7 @@ export const projects: Project[] = [
     period: '2026.04 - 2026.07',
     fromCommits: true,
     tags: ['gulp', 'SCSS', 'Tailwind CSS'],
-    visibility: 'public',
+    isPublic: true,
     hidden: false,
     thumb: 'kchipsrnd',
   },
@@ -44,7 +45,7 @@ export const projects: Project[] = [
     desc: '웹 포트폴리오 2025',
     year: 2025,
     tags: ['Vue', 'TypeScript', 'Tailwind CSS'],
-    visibility: 'public',
+    isPublic: true,
     hidden: true,
     url: pages('hj_2025/'),
     thumb: 'hj_2025',
@@ -55,8 +56,19 @@ export const projects: Project[] = [
     desc: '이전 웹 포트폴리오',
     year: 2024,
     tags: ['gulp', 'SCSS'],
-    visibility: 'private',
+    isPublic: false,
     hidden: true,
+  },
+  {
+    repo: 'kics',
+    title: '차세대 형사사법정보시스템 구축 (모바일 KICS)',
+    desc: '차세대 형사사법정보시스템 모바일 KICS 구축 퍼블리싱',
+    year: 2023,
+    period: '2023.05.08 - 2024.11.30',
+    publishing: '2023.05.08 - 2024.11.30',
+    tags: ['WebSquare5'],
+    isPublic: false,
+    hidden: false,
   },
   {
     repo: 'mice-meeting',
@@ -66,7 +78,7 @@ export const projects: Project[] = [
     period: '2023.04 - 2023.07',
     fromCommits: true,
     tags: ['gulp', 'SCSS'],
-    visibility: 'private',
+    isPublic: false,
     hidden: false,
   },
   {
@@ -77,7 +89,7 @@ export const projects: Project[] = [
     period: '2023.02.06 -',
     publishing: '2023.02.06 - 2023.04.30',
     tags: ['gulp', 'SCSS'],
-    visibility: 'public',
+    isPublic: true,
     hidden: false,
     url: pages('mice-front/html/dist/file/file-list.html'),
     thumb: 'mice-front',
@@ -90,7 +102,7 @@ export const projects: Project[] = [
     period: '2023.02 - 2023.03',
     fromCommits: true,
     tags: ['gulp', 'SCSS'],
-    visibility: 'public',
+    isPublic: true,
     hidden: false,
     url: pages('mice-admin/html/dist/file-list.html'),
     thumb: 'mice-admin',
@@ -103,7 +115,7 @@ export const projects: Project[] = [
     period: '2022.09 - 2022.11',
     fromCommits: true,
     tags: ['HTML', 'CSS'],
-    visibility: 'public',
+    isPublic: true,
     hidden: false,
     url: pages('housing_gg/html/index.html'),
     thumb: 'housing_gg',
@@ -116,7 +128,7 @@ export const projects: Project[] = [
     period: '2022.04.20 - 2022.11.19',
     publishing: '2022.04.20 - 2022.11.19',
     tags: ['gulp', 'HTML'],
-    visibility: 'public',
+    isPublic: true,
     hidden: false,
     url: pages('liveSeoul_Live/html/dist/guide/file_list.html'),
     site: 'https://tv.seoul.go.kr/main.do',
@@ -130,7 +142,7 @@ export const projects: Project[] = [
     period: '2022.04.20 - 2022.11.19',
     publishing: '2022.04.20 - 2022.11.19',
     tags: ['gulp', 'SCSS'],
-    visibility: 'private',
+    isPublic: false,
     hidden: true,
     thumb: 'liveSeoul_Live',
   },
@@ -142,7 +154,7 @@ export const projects: Project[] = [
     period: '2022.03 - 2022.05',
     fromCommits: true,
     tags: ['HTML'],
-    visibility: 'private',
+    isPublic: false,
     hidden: false,
   },
   {
@@ -153,7 +165,7 @@ export const projects: Project[] = [
     period: '2022.02.07 -',
     publishing: '2022.02.07 - 2022.04.06',
     tags: ['HTML', 'CSS'],
-    visibility: 'public',
+    isPublic: true,
     hidden: false,
     url: pages('weeples/guide/file_list.html'),
     thumb: 'weeples',
@@ -164,7 +176,7 @@ export const projects: Project[] = [
     desc: '이대목동 개방형실험실 구축',
     year: 2022,
     tags: ['HTML', 'CSS', 'jQuery'],
-    visibility: 'public',
+    isPublic: true,
     hidden: false,
     url: pages('HBIC/html/index.html'),
     thumb: 'HBIC',
@@ -177,7 +189,7 @@ export const projects: Project[] = [
     period: '2021.03.02 - 2021.12.31',
     publishing: '2021.05.10 - 2021.05.28',
     tags: ['HTML', '하이브리드 앱'],
-    visibility: 'public',
+    isPublic: true,
     hidden: false,
     url: pages('LifeCrisisAssessment/guide/file_list.html'),
     thumb: 'LifeCrisisAssessment',
@@ -190,7 +202,7 @@ export const projects: Project[] = [
     period: '2020.11.09 - 2020.12.07',
     publishing: '2020.11.16 - 2020.12.31',
     tags: ['HTML', 'CSS'],
-    visibility: 'public',
+    isPublic: true,
     hidden: false,
     url: pages('kcch_hospice/guide/file_list.html'),
     site: 'https://www.kcch.re.kr/hospice/index.do',
@@ -204,7 +216,7 @@ export const projects: Project[] = [
     period: '2020.05.26 - 2020.08.05',
     publishing: '2020.05.26 - 2020.08.05',
     tags: ['HTML', '이벤트'],
-    visibility: 'public',
+    isPublic: true,
     hidden: false,
     url: pages('minecraft/front/'),
     thumb: 'minecraft',
@@ -217,7 +229,7 @@ export const projects: Project[] = [
     period: '2020.04.06 - 2020.07.31',
     publishing: '국문 2020.05.04 - 06.23, 영문 2020.07.08 - 07.18',
     tags: ['HTML', 'CSS'],
-    visibility: 'public',
+    isPublic: true,
     hidden: false,
     url: pages('Taekyung/pub/guide/file_list.html'),
     site: 'http://www.itaekyung.com',
@@ -231,7 +243,7 @@ export const projects: Project[] = [
     period: '메인 2019.05.20 - 06.22, 자료실 2019.08.14 - 10.25',
     publishing: '메인 2019.06.01 - 06.08, 자료실 2019.09.20 - 09.26',
     tags: ['HTML', 'CSS'],
-    visibility: 'private',
+    isPublic: false,
     hidden: false,
     thumb: 'scipia',
   },
@@ -243,7 +255,7 @@ export const projects: Project[] = [
     period: '2019.03.26 - 2019.05.15',
     publishing: '2019.04.15 - 2019.04.24',
     tags: ['HTML', '하이브리드 앱'],
-    visibility: 'private',
+    isPublic: false,
     hidden: false,
     thumb: 'dwHomeplusOrderApp',
   },
@@ -255,10 +267,22 @@ export const projects: Project[] = [
     period: '2019.01.03 - 2019.02.22',
     publishing: '2019.01.03 - 2019.01.18',
     tags: ['HTML', 'CMS'],
-    visibility: 'public',
+    isPublic: true,
     hidden: false,
     url: pages('11st/pub/guide/file_list.html'),
     thumb: '11st',
+  },
+  {
+    repo: 'prolighting',
+    title: '(주)프로라이팅 홈페이지 운영 및 리뉴얼',
+    desc: '(주)프로라이팅 홈페이지 운영과 리뉴얼. 솔루션 이전, 홈페이지 전체 리뉴얼',
+    year: 2017,
+    period: '2015.10 - 2018.07',
+    tags: ['WISA'],
+    isPublic: true,
+    hidden: false,
+    site: 'https://www.prolighting.co.kr/',
+    thumb: 'prolighting',
   },
 ]
 
