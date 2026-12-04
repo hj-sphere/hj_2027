@@ -1,0 +1,281 @@
+export interface Project {
+  /** GitHub 저장소 이름 */
+  repo: string
+  title: string
+  desc: string
+  year: number
+  /** 전체 수행 기간 */
+  period?: string
+  /** 퍼블리싱 기간 */
+  publishing?: string
+  /** 기간을 저장소 커밋 날짜에서 가져왔으면 true */
+  fromCommits?: boolean
+  tags: string[]
+  visibility: 'public' | 'private'
+  /** true면 사이트에 보이지 않는다 */
+  hidden?: boolean
+  /** GitHub Pages 링크 (비공개 저장소는 넣지 않는다) */
+  url?: string
+  /** 실제 운영 사이트 */
+  site?: string
+  /** public/thumbs 파일 이름 */
+  thumb?: string
+}
+
+const pages = (path: string) => `https://hj-sphere.github.io/${path}`
+
+// 최신순
+export const projects: Project[] = [
+  {
+    repo: 'kchipsrnd',
+    title: '반도체협회 홈페이지 리뉴얼',
+    desc: '반도체협회 홈페이지 리뉴얼',
+    year: 2026,
+    period: '2026.04 - 2026.07',
+    fromCommits: true,
+    tags: ['gulp', 'SCSS', 'Tailwind CSS'],
+    visibility: 'public',
+    hidden: false,
+    thumb: 'kchipsrnd',
+  },
+  {
+    repo: 'hj_2025',
+    title: '웹 포트폴리오 2025',
+    desc: '웹 포트폴리오 2025',
+    year: 2025,
+    tags: ['Vue', 'TypeScript', 'Tailwind CSS'],
+    visibility: 'public',
+    hidden: true,
+    url: pages('hj_2025/'),
+    thumb: 'hj_2025',
+  },
+  {
+    repo: 'hj',
+    title: '웹 포트폴리오',
+    desc: '이전 웹 포트폴리오',
+    year: 2024,
+    tags: ['gulp', 'SCSS'],
+    visibility: 'private',
+    hidden: true,
+  },
+  {
+    repo: 'mice-meeting',
+    title: 'MICE 미팅 사용자',
+    desc: 'MICE 미팅 사용자 화면',
+    year: 2023,
+    period: '2023.04 - 2023.07',
+    fromCommits: true,
+    tags: ['gulp', 'SCSS'],
+    visibility: 'private',
+    hidden: false,
+  },
+  {
+    repo: 'mice-front',
+    title: 'MICE산업지식활용게시판',
+    desc: 'MICE산업지식활용게시판',
+    year: 2023,
+    period: '2023.02.06 -',
+    publishing: '2023.02.06 - 2023.04.30',
+    tags: ['gulp', 'SCSS'],
+    visibility: 'public',
+    hidden: false,
+    url: pages('mice-front/html/dist/file/file-list.html'),
+    thumb: 'mice-front',
+  },
+  {
+    repo: 'mice-admin',
+    title: '메타버스 빌더 웹 대시보드',
+    desc: '메타버스 빌더 웹 대시보드',
+    year: 2023,
+    period: '2023.02 - 2023.03',
+    fromCommits: true,
+    tags: ['gulp', 'SCSS'],
+    visibility: 'public',
+    hidden: false,
+    url: pages('mice-admin/html/dist/file-list.html'),
+    thumb: 'mice-admin',
+  },
+  {
+    repo: 'housing_gg',
+    title: '경기주거포털 메인 개편',
+    desc: '경기주거포털 메인 개편',
+    year: 2022,
+    period: '2022.09 - 2022.11',
+    fromCommits: true,
+    tags: ['HTML', 'CSS'],
+    visibility: 'public',
+    hidden: false,
+    url: pages('housing_gg/html/index.html'),
+    thumb: 'housing_gg',
+  },
+  {
+    repo: 'liveSeoul_Live',
+    title: '라이브서울 홈페이지 리뉴얼',
+    desc: '라이브서울 재구축 배포',
+    year: 2022,
+    period: '2022.04.20 - 2022.11.19',
+    publishing: '2022.04.20 - 2022.11.19',
+    tags: ['gulp', 'HTML'],
+    visibility: 'public',
+    hidden: false,
+    url: pages('liveSeoul_Live/html/dist/guide/file_list.html'),
+    site: 'https://tv.seoul.go.kr/main.do',
+    thumb: 'liveSeoul_Live',
+  },
+  {
+    repo: 'liveSeoul',
+    title: '라이브서울 재구축 (작업 소스)',
+    desc: '라이브서울 홈페이지 리뉴얼 작업 소스',
+    year: 2022,
+    period: '2022.04.20 - 2022.11.19',
+    publishing: '2022.04.20 - 2022.11.19',
+    tags: ['gulp', 'SCSS'],
+    visibility: 'private',
+    hidden: true,
+    thumb: 'liveSeoul_Live',
+  },
+  {
+    repo: 'weeples_IR',
+    title: '위플즈 IR',
+    desc: 'weeples IR',
+    year: 2022,
+    period: '2022.03 - 2022.05',
+    fromCommits: true,
+    tags: ['HTML'],
+    visibility: 'private',
+    hidden: false,
+  },
+  {
+    repo: 'weeples',
+    title: '위플즈 프리랜서 플랫폼 구축',
+    desc: '위플즈 홈페이지 구축',
+    year: 2022,
+    period: '2022.02.07 -',
+    publishing: '2022.02.07 - 2022.04.06',
+    tags: ['HTML', 'CSS'],
+    visibility: 'public',
+    hidden: false,
+    url: pages('weeples/guide/file_list.html'),
+    thumb: 'weeples',
+  },
+  {
+    repo: 'HBIC',
+    title: '이대목동병원 개방형실험실 구축',
+    desc: '이대목동 개방형실험실 구축',
+    year: 2022,
+    tags: ['HTML', 'CSS', 'jQuery'],
+    visibility: 'public',
+    hidden: false,
+    url: pages('HBIC/html/index.html'),
+    thumb: 'HBIC',
+  },
+  {
+    repo: 'LifeCrisisAssessment',
+    title: '삼성서울병원 생명위기 평가도구',
+    desc: '생명위기평가면담도구 하이브리드 앱 구축 퍼블리싱 (관리자·사용자 페이지)',
+    year: 2021,
+    period: '2021.03.02 - 2021.12.31',
+    publishing: '2021.05.10 - 2021.05.28',
+    tags: ['HTML', '하이브리드 앱'],
+    visibility: 'public',
+    hidden: false,
+    url: pages('LifeCrisisAssessment/guide/file_list.html'),
+    thumb: 'LifeCrisisAssessment',
+  },
+  {
+    repo: 'kcch_hospice',
+    title: '원자력병원 호스피스 센터 구축',
+    desc: '원자력병원 권역별 호스피스 센터 구축 퍼블리싱',
+    year: 2020,
+    period: '2020.11.09 - 2020.12.07',
+    publishing: '2020.11.16 - 2020.12.31',
+    tags: ['HTML', 'CSS'],
+    visibility: 'public',
+    hidden: false,
+    url: pages('kcch_hospice/guide/file_list.html'),
+    site: 'https://www.kcch.re.kr/hospice/index.do',
+    thumb: 'kcch_hospice',
+  },
+  {
+    repo: 'minecraft',
+    title: 'Tworld 마인크래프트 코딩교실 이벤트',
+    desc: '이벤트 페이지, 우수작·응모작 목록, 당첨자 페이지',
+    year: 2020,
+    period: '2020.05.26 - 2020.08.05',
+    publishing: '2020.05.26 - 2020.08.05',
+    tags: ['HTML', '이벤트'],
+    visibility: 'public',
+    hidden: false,
+    url: pages('minecraft/front/'),
+    thumb: 'minecraft',
+  },
+  {
+    repo: 'Taekyung',
+    title: '농심 태경농산 구축',
+    desc: '태경농산(농심 계열사) 홈페이지 리뉴얼 구축. 국문·영문 사용자 페이지',
+    year: 2020,
+    period: '2020.04.06 - 2020.07.31',
+    publishing: '국문 2020.05.04 - 06.23, 영문 2020.07.08 - 07.18',
+    tags: ['HTML', 'CSS'],
+    visibility: 'public',
+    hidden: false,
+    url: pages('Taekyung/pub/guide/file_list.html'),
+    site: 'http://www.itaekyung.com',
+    thumb: 'Taekyung',
+  },
+  {
+    repo: 'scipia',
+    title: '국립과천과학관 메인·자료실 개편',
+    desc: '국립과천과학관 메인, 자료실 개편',
+    year: 2019,
+    period: '메인 2019.05.20 - 06.22, 자료실 2019.08.14 - 10.25',
+    publishing: '메인 2019.06.01 - 06.08, 자료실 2019.09.20 - 09.26',
+    tags: ['HTML', 'CSS'],
+    visibility: 'private',
+    hidden: false,
+    thumb: 'scipia',
+  },
+  {
+    repo: 'dwHomeplusOrderApp',
+    title: '동원 홈플러스 주문 하이브리드 앱',
+    desc: '동원 홈플러스 주문 하이브리드 앱',
+    year: 2019,
+    period: '2019.03.26 - 2019.05.15',
+    publishing: '2019.04.15 - 2019.04.24',
+    tags: ['HTML', '하이브리드 앱'],
+    visibility: 'private',
+    hidden: false,
+    thumb: 'dwHomeplusOrderApp',
+  },
+  {
+    repo: '11st',
+    title: '11번가 내부운영관리 CMS 구축',
+    desc: '11번가 내부운영관리 CMS 페이지 구축',
+    year: 2019,
+    period: '2019.01.03 - 2019.02.22',
+    publishing: '2019.01.03 - 2019.01.18',
+    tags: ['HTML', 'CMS'],
+    visibility: 'public',
+    hidden: false,
+    url: pages('11st/pub/guide/file_list.html'),
+    thumb: '11st',
+  },
+]
+
+// 화면에 보여 줄 작업물
+export const visibleProjects = projects.filter(p => !p.hidden)
+
+export const profile = {
+  name: '김효주',
+  role: '웹 퍼블리셔',
+  since: '2015-10-26',
+  email: 'craz1369@gmail.com',
+  github: 'https://github.com/hj-sphere',
+  strengths: [
+    { name: 'Markup', text: '웹 호환성과 접근성을 지키고, 재활용 가능한 코드를 작성합니다.' },
+    { name: 'Co-work', text: '다른 팀원과 원활히 협업해 완성도를 높입니다.' },
+    { name: 'Skill up', text: '생산성과 협업을 위한 기술을 끊임없이 배우고 공유합니다.' },
+    { name: 'Outputs', text: '산출물이 빠지지 않도록 꼼꼼하게 확인합니다.' },
+  ],
+  skills: ['HTML5', 'CSS3', 'Sass / SCSS', 'JavaScript / jQuery', 'TypeScript', 'Vue', 'Webpack', 'gulp', 'Git', 'WebSquare5', 'Photoshop'],
+}
