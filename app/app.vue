@@ -104,10 +104,10 @@ onUnmounted(() => {
             <p class="mb-1.5 flex items-center gap-1.5 font-mono text-xs text-accent"><AppIcon name="frame" class="size-3!" />README</p>
             <div class="relative bg-panel px-5 py-8 ring-2 ring-accent sm:px-10 sm:py-12">
               <SelectionHandles />
-              <h1 class="text-[clamp(2rem,5vw,4rem)] font-extrabold leading-[1.15] tracking-tight">{{ profile.role }} <span class="text-accent">{{ profile.name }}</span>의<br><span class="text-accent">포트폴리오</span></h1>
+              <h1 class="text-[clamp(2rem,5vw,4rem)] font-extrabold leading-[1.15] tracking-tight">{{ profile.role }} <span class="text-accent">포트폴리오</span></h1>
               <p class="mt-5 max-w-xl leading-relaxed text-sub">웹 호환성과 접근성을 지키는 마크업을 만듭니다.<br>작업물을 최신순으로 모았습니다.</p>
               <dl class="mt-7 flex flex-wrap gap-x-10 gap-y-4">
-                <div><dt class="text-sm text-sub">경력</dt><dd class="text-2xl font-bold">{{ years }}년 차</dd></div>
+                <div><dt class="text-sm text-sub">경력</dt><dd class="text-2xl font-bold"><a href="#history" class="group inline-flex items-center gap-1 underline-offset-4 hover:text-accent hover:underline">{{ years }}년 차<AppIcon name="down" class="size-5! text-accent transition-transform group-hover:translate-y-1" /><span class="sr-only">경력 보기</span></a></dd></div>
                 <div><dt class="text-sm text-sub">작업물</dt><dd class="text-2xl font-bold">{{ projects.length }}개</dd></div>
                 <div><dt class="text-sm text-sub">작업 시기</dt><dd class="text-2xl font-bold">{{ projects.at(-1)?.year }} - {{ projects[0]?.year }}</dd></div>
               </dl>
@@ -128,6 +128,13 @@ onUnmounted(() => {
               <ProjectCard v-for="p in list" :key="p.repo" :project="p" />
             </div>
             <p v-if="!list.length" class="py-20 text-center text-sub">검색 결과가 없습니다. 다른 단어로 찾아보세요.</p>
+          </section>
+
+          <section id="history" class="scroll-mt-16 pt-14 lg:scroll-mt-6" aria-labelledby="history-title">
+            <p class="mb-1.5 flex items-center gap-1.5 font-mono text-xs text-sub"><AppIcon name="frame" class="size-3!" />Career</p>
+            <div class="border border-line bg-panel px-5 py-8 sm:px-10 sm:py-12">
+              <HistoryTimeline />
+            </div>
           </section>
 
           <section class="mt-12 border border-line bg-panel xl:hidden" aria-label="소개와 연락처"><ProfilePanel /></section>

@@ -8,8 +8,11 @@ const paths = {
   close: 'M6 6l12 12M18 6 6 18',
   mail: 'M3 6h18v12H3zM3 7l9 7 9-7',
   code: 'M8 7l-5 5 5 5M16 7l5 5-5 5',
+  arrow: 'M5 12h14M13 6l6 6-6 6',
+  chevron: 'M6 9l6 6 6-6',
+  down: 'M12 2v20M7 17l5 5 5-5',
 }
-defineProps<{ name: 'search' | 'lock' | 'out' | 'frame' | 'moon' | 'close' | 'mail' | 'code' }>()
+defineProps<{ name: keyof typeof paths }>()
 </script>
 
 <template>

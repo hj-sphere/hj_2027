@@ -69,11 +69,14 @@ hj_2027
 │  │  ├─ ProjectDetail.vue       작업물 상세
 │  │  ├─ ProjectThumb.vue        썸네일 (없으면 자물쇠)
 │  │  ├─ ProfilePanel.vue        일하는 방식, 기술, 연락처
+│  │  ├─ HistoryTimeline.vue     경력 (스크롤 연출)
 │  │  ├─ VisibilityBadge.vue     공개/비공개 표시
 │  │  ├─ SelectionHandles.vue    선택 테두리의 네 모서리 점
 │  │  └─ AppIcon.vue             아이콘
 │  ├─ composables/usePortfolio.ts   검색, 필터, 선택 상태
-│  └─ data/projects.ts           작업물과 소개 내용
+│  └─ data
+│     ├─ projects.ts             작업물과 소개 내용
+│     └─ history.ts              경력 (회사와 그때 한 일)
 ├─ public
 │  ├─ thumbs                     썸네일 이미지
 │  └─ favicon.svg                브라우저 탭 아이콘
@@ -148,6 +151,33 @@ Figma 편집 화면의 배치에 GitHub식 저장소 이름, 공개 표시, 기�
 | `thumb` | 아니요 | 썸네일 파일 이름 (`.webp` 제외) |
 
 작업물 수와 필터 숫자는 자동으로 바뀝니다.
+
+### 경력 고치기
+
+`app/data/history.ts`의 `eras`를 고칩니다. 회사도, 회사 안의 작업도 **최신순으로** 적습니다.
+
+```ts
+{
+  company: '회사 이름',
+  period: '2027.01 - 현재',
+  type: '정직원',          // 또는 '프리랜서'
+  current: true,          // 지금 다니는 곳만. 점이 깜빡이고 "재직 중"이 붙습니다.
+  note: '한 줄 설명',      // 없으면 빼도 됩니다.
+  items: [
+    { date: '2027.02 - 2027.05', title: '작업 이름', kind: 'build', repo: 'my-project' },
+    { date: '2027.01 - 현재', title: '운영 묶음', kind: 'operation', group: ['사이트 A', '사이트 B'] },
+  ],
+},
+```
+
+| 항목 | 내용 |
+|---|---|
+| `kind` | `build` 구축, `operation` 유지보수, `accessibility` 접근성, `prototype` 프로토타입. 종류마다 색이 다릅니다. |
+| `repo` | `projects.ts`의 저장소 이름. 넣으면 눌러서 작업물 상세를 엽니다. `hidden` 작업물은 열리지 않습니다. |
+| `group` | 여러 곳을 한 줄로 묶습니다. 누르면 목록이 펼쳐집니다. |
+| `outsource` | 다니던 회사가 아닌 곳에서 받은 일이면 그 업체 이름을 적습니다. 제목 옆에 "외주 · 업체 이름"이 붙습니다. |
+
+종류별 색은 `main.css`의 `--k-build`, `--k-operation`, `--k-accessibility`, `--k-prototype`에서 바꿉니다.
 
 ### 그 밖의 수정
 
