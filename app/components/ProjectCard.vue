@@ -19,7 +19,7 @@ const active = computed(() => selectedRepo.value === props.project.repo)
           <h3 class="font-semibold leading-snug">
             <button type="button" class="text-left after:absolute after:inset-0" :aria-pressed="active" @click="selectedRepo = project.repo">{{ project.title }}</button>
           </h3>
-          <p class="mt-1.5 text-sm text-sub">{{ project.year }} · {{ project.tags.join(', ') }}</p>
+          <p class="mt-1.5 text-sm text-sub">{{ [project.year, project.type, ...(project.stack ?? [])].filter(Boolean).join(' · ') }}</p>
         </div>
         <a v-if="project.url" :href="project.url" target="_blank" rel="noopener" class="relative z-10 grid size-9 shrink-0 place-items-center rounded-lg text-sub hover:bg-hover hover:text-accent" :aria-label="`${project.title} 새 창으로 열기`"><AppIcon name="out" /></a>
         <VisibilityBadge v-else-if="!project.isPublic" value="private" />

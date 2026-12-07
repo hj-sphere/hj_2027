@@ -14,6 +14,7 @@ const filters: { key: Filter, label: string, count: number }[] = [
 // 화면에서 숨긴 영역. true로 바꾸면 다시 보인다
 const show = {
   cards: false, // 가운데 작업물 카드 목록 (필터, 검색 포함)
+  calendar: true, // 경력: true면 세로 달력형, false면 기존 타임라인형
 }
 const sheet = ref<HTMLElement | null>(null)
 const isDesktop = ref(true)
@@ -148,7 +149,8 @@ onUnmounted(() => {
           <section id="history" class="scroll-mt-16 pt-14 lg:scroll-mt-6" aria-labelledby="history-title">
             <p class="mb-1.5 flex items-center gap-1.5 font-mono text-xs text-sub"><AppIcon name="frame" class="size-3!" />Career</p>
             <div class="border border-line bg-panel px-5 py-8 sm:px-10 sm:py-12">
-              <HistoryTimeline />
+              <HistoryCalendar v-if="show.calendar" />
+              <HistoryTimeline v-else />
             </div>
           </section>
 

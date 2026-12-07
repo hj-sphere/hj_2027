@@ -44,7 +44,8 @@ const desc = await ask('설명', { fallback: title })
 const year = await ask('연도', { fallback: String(new Date().getFullYear()), check: s => /^\d{4}$/.test(s) ? '' : '숫자 네 자리로 적어 주세요.' })
 const period = await ask('수행 기간 (예: 2027.01.05 - 2027.03.20)')
 const publishing = await ask('퍼블리싱 기간')
-const tags = await ask('기술 (쉼표로 구분, 예: Vue, SCSS)', { required: true })
+const type = await ask('분류 (예: 하이브리드 앱, CMS)')
+const stack = await ask('기술·솔루션 (쉼표로 구분, 예: Vue, gulp, WISA)')
 const open = await ask('공개할까요? (y/n)', { fallback: 'y', check: s => /^[yn]$/i.test(s) ? '' : 'y 또는 n을 입력해 주세요.' })
 const isPublic = open.toLowerCase() === 'y'
 const url = await ask('작업물 보기 링크', { check: isUrl })
@@ -59,7 +60,8 @@ const fields = [
   ['year', year],
   ['period', period && quote(period)],
   ['publishing', publishing && quote(publishing)],
-  ['tags', `[${tags.split(',').map(s => s.trim()).filter(Boolean).map(quote).join(', ')}]`],
+  ['type', type && quote(type)],
+  ['stack', stack && `[${stack.split(',').map(s => s.trim()).filter(Boolean).map(quote).join(', ')}]`],
   ['isPublic', String(isPublic)],
   ['hidden', 'false'],
   ['url', url && quote(url)],

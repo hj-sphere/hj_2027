@@ -103,6 +103,7 @@ Figma 편집 화면의 배치에 GitHub식 아이디, 공개 표시, 기술 태�
 | 이름 | 영역 |
 |---|---|
 | `cards` | 가운데 작업물 카드 목록 (필터, 검색 포함) |
+| `calendar` | 경력 모양. `true`면 세로 달력형(`HistoryCalendar.vue`), `false`면 예전 타임라인형(`HistoryTimeline.vue`) |
 
 왼쪽 목록에서 작업을 누르면 카드 목록을 보여 줘도 경력 쪽으로 스크롤합니다.
 
@@ -135,7 +136,8 @@ Figma 편집 화면의 배치에 GitHub식 아이디, 공개 표시, 기술 태�
   year: 2027,
   period: '2027.01.05 - 2027.03.20',
   publishing: '2027.02.01 - 2027.03.10',
-  tags: ['Vue', 'SCSS'],
+  type: '하이브리드 앱',
+  stack: ['Vue', 'SCSS'],
   isPublic: true,
   hidden: false,
   url: pages('my-project/'),
@@ -148,7 +150,8 @@ Figma 편집 화면의 배치에 GitHub식 아이디, 공개 표시, 기술 태�
 | `repo` | 예 | 작업물 아이디(영문). 서로 겹치면 안 됩니다. 저장소가 있으면 저장소 이름을 쓰고, 없어도 됩니다. |
 | `title`, `desc` | 예 | 제목과 설명 |
 | `year` | 예 | 연도 |
-| `tags` | 예 | 기술이나 분류 |
+| `type` | 아니요 | 분류 (하이브리드 앱, CMS 등). 상세에 "분류"로 보입니다. |
+| `stack` | 아니요 | 기술·솔루션 (gulp, Vue, WISA 등). 상세에 "기술·솔루션"으로 보입니다. |
 | `isPublic` | 예 | `true`면 공개, `false`면 비공개로 표시합니다. 저장소 공개 여부와는 상관없습니다. |
 | `hidden` | 아니요 | `true`면 사이트에 보이지 않습니다. |
 | `period` | 아니요 | 수행 기간 |

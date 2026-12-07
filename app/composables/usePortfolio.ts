@@ -12,7 +12,7 @@ export function usePortfolio() {
     const q = query.value.trim().toLowerCase()
     return projects.filter(p =>
       (filter.value === 'all' || (filter.value === 'public') === p.isPublic)
-      && (!q || [p.title, p.repo, p.desc, String(p.year), ...p.tags].join(' ').toLowerCase().includes(q)))
+      && (!q || [p.title, p.repo, p.desc, String(p.year), p.type ?? '', ...(p.stack ?? [])].join(' ').toLowerCase().includes(q)))
   })
   const selected = computed(() => projects.find(p => p.repo === selectedRepo.value) ?? null)
   const thumb = (name: string) => `${base}thumbs/${name}.webp`

@@ -21,7 +21,8 @@ defineEmits<{ close: [] }>()
       <dl class="space-y-3 border-t border-line pt-4 text-sm">
         <div v-if="project.period"><dt class="text-sub">{{ project.fromCommits ? '저장소 작업 기간' : '수행 기간' }}</dt><dd class="mt-0.5">{{ project.period }}</dd></div>
         <div v-if="project.publishing"><dt class="text-sub">퍼블리싱</dt><dd class="mt-0.5">{{ project.publishing }}</dd></div>
-        <div><dt class="text-sub">기술·분류</dt><dd class="mt-1.5 flex flex-wrap gap-1.5"><span v-for="t in project.tags" :key="t" class="rounded-md bg-hover px-2 py-1 text-xs">{{ t }}</span></dd></div>
+        <div v-if="project.type"><dt class="text-sub">분류</dt><dd class="mt-0.5">{{ project.type }}</dd></div>
+        <div v-if="project.stack?.length"><dt class="text-sub">기술·솔루션</dt><dd class="mt-1.5 flex flex-wrap gap-1.5"><span v-for="t in project.stack" :key="t" class="rounded-md bg-hover px-2 py-1 text-xs">{{ t }}</span></dd></div>
       </dl>
       <div class="space-y-2">
         <a v-if="project.url" :href="project.url" target="_blank" rel="noopener" class="flex h-11 items-center justify-center gap-2 rounded-lg bg-accent font-semibold text-on-accent">작업물 보기 <AppIcon name="out" /></a>
