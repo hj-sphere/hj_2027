@@ -37,6 +37,7 @@ export const projects: Project[] = [
     tags: ['gulp', 'SCSS', 'Tailwind CSS'],
     isPublic: true,
     hidden: false,
+    url: pages('kchipsrnd/'),
     thumb: 'kchipsrnd',
   },
   {
