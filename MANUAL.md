@@ -48,7 +48,9 @@ export PATH="$(cygpath "$NVM_HOME")/v24.19.0:$PATH"
 
 | 명령 | 하는 일 |
 |---|---|
-| `npm run dev` | 개발 서버를 켭니다. |
+| `npm run dev` | 개발 서버를 켭니다. 켜기 전에 빠진 썸네일을 자동으로 캡처합니다. (7번 참고) |
+| `npm run thumbs` | 빠진 썸네일만 캡처합니다. `npm run thumbs -- 아이디`는 그 작업물을 다시 찍습니다. |
+| `npm run add` | 질문에 답해 작업물을 추가합니다. |
 | `npm run generate` | 배포할 정적 파일을 `.output/public`에 만듭니다. |
 | `npm run build` | 확인용 서버가 포함된 파일을 만듭니다. |
 | `npm run preview` | `build`한 결과를 `http://localhost:3000/hj_2027/`에서 확인합니다. |
@@ -67,7 +69,7 @@ hj_2027
 │  ├─ components
 │  │  ├─ ProjectCard.vue         작업물 카드
 │  │  ├─ ProjectDetail.vue       작업물 상세
-│  │  ├─ ProjectThumb.vue        썸네일 (없으면 자물쇠)
+│  │  ├─ ProjectThumb.vue        썸네일 (없으면 비공개는 자물쇠, 공개는 "썸네일 없음")
 │  │  ├─ ProfilePanel.vue        연락처
 │  │  ├─ HistoryTimeline.vue     경력 (스크롤 연출)
 │  │  ├─ VisibilityBadge.vue     공개/비공개 표시
@@ -76,7 +78,10 @@ hj_2027
 │  ├─ composables/usePortfolio.ts   검색, 필터, 선택 상태
 │  └─ data
 │     ├─ projects.ts             작업물과 소개 내용
-│     └─ history.ts              경력 (회사와 그때 한 일)
+│     └─ history.ts              경력 (회사, 작업물이 아닌 일. 작업물은 자동으로 들어감)
+├─ scripts
+│  ├─ add.mjs                    작업물 추가 (npm run add)
+│  └─ thumbs.mjs                 썸네일 자동 캡처 (npm run thumbs)
 ├─ public
 │  ├─ thumbs                     썸네일 이미지
 │  └─ favicon.svg                브라우저 탭 아이콘
@@ -124,7 +129,7 @@ Figma 편집 화면의 배치에 GitHub식 아이디, 공개 표시, 기술 태�
 
 ### 작업물 추가
 
-터미널에서 `npm run add`를 실행하고 질문에 답하면 목록 맨 위에 추가됩니다. 썸네일 파일은 `public/thumbs`에 직접 넣습니다.
+터미널에서 `npm run add`를 실행하고 질문에 답하면 목록 맨 위에 추가됩니다. 썸네일을 비워 두면 공개 작업물은 바로 캡처합니다. 직접 적어 넣었을 때는 다음에 `npm run dev`를 켤 때 캡처합니다. (7번 참고)
 
 직접 적을 때는 `app/data/projects.ts`의 `projects`에 추가합니다. **적은 순서대로** 나오므로 최신 작업을 맨 위에 둡니다.
 
@@ -154,18 +159,23 @@ Figma 편집 화면의 배치에 GitHub식 아이디, 공개 표시, 기술 태�
 | `stack` | 아니요 | 기술·솔루션 (gulp, Vue, WISA 등). 상세에 "기술·솔루션"으로 보입니다. |
 | `isPublic` | 예 | `true`면 공개, `false`면 비공개로 표시합니다. 저장소 공개 여부와는 상관없습니다. |
 | `hidden` | 아니요 | `true`면 사이트에 보이지 않습니다. |
-| `period` | 아니요 | 수행 기간 |
+| `period` | 아니요 | 수행 기간. 적으면 시작한 달에 다니던 회사의 **경력에 자동으로 들어갑니다.** (`hidden` 작업물은 빠집니다) |
+| `kind` | 아니요 | 경력에 보일 종류. 없으면 `build`(구축)입니다. 값은 아래 "경력 고치기"의 `kind`와 같습니다. |
+| `outsource` | 아니요 | 다니던 회사가 아닌 곳에서 받은 일이면 그 업체 이름. 경력에 "외주 · 업체 이름"이 붙습니다. |
 | `publishing` | 아니요 | 퍼블리싱 기간 |
 | `fromCommits` | 아니요 | `true`면 `period`의 이름이 "저장소 작업 기간"으로 바뀝니다. |
 | `url` | 아니요 | "작업물 보기" 버튼 링크. 없으면 버튼이 나오지 않습니다. `pages()`가 GitHub Pages 앞 주소를 붙여 줍니다. |
 | `site` | 아니요 | "운영 사이트" 버튼 링크. 없으면 버튼이 나오지 않습니다. |
-| `thumb` | 아니요 | 썸네일 파일 이름 (`.webp` 제외) |
+| `thumb` | 아니요 | 썸네일 파일 이름 (`.webp` 제외). 비워 두면 공개 작업물은 자동으로 캡처해서 채웁니다. |
+| `preview` | 아니요 | 썸네일로 찍을 화면 주소. 자동으로 고른 화면이 마음에 안 들 때만 적습니다. |
 
 작업물 수와 필터 숫자는 자동으로 바뀝니다.
 
 ### 경력 고치기
 
-`app/data/history.ts`의 `eras`를 고칩니다. 회사도, 회사 안의 작업도 **최신순으로** 적습니다.
+작업물은 `projects.ts`에 `period`만 적으면 경력에 자동으로 들어가므로 여기에 다시 적지 않습니다.
+
+`app/data/history.ts`의 `companies`에는 **회사 정보**와 **작업물 페이지가 없는 일**(유지보수, 웹 접근성 인증 등)만 적습니다. 회사는 최신순으로 적고, 회사 안의 일은 시작한 달 기준으로 자동 정렬됩니다.
 
 ```ts
 {
@@ -175,7 +185,6 @@ Figma 편집 화면의 배치에 GitHub식 아이디, 공개 표시, 기술 태�
   current: true,          // 지금 다니는 곳만. 점이 깜빡이고 "재직 중"이 붙습니다.
   note: '한 줄 설명',      // 없으면 빼도 됩니다.
   items: [
-    { date: '2027.02 - 2027.05', title: '작업 이름', kind: 'build', repo: 'my-project' },
     { date: '2027.01 - 현재', title: '운영 묶음', kind: 'operation', group: ['사이트 A', '사이트 B'] },
   ],
 },
@@ -184,7 +193,6 @@ Figma 편집 화면의 배치에 GitHub식 아이디, 공개 표시, 기술 태�
 | 항목 | 내용 |
 |---|---|
 | `kind` | `build` 구축, `operation` 유지보수, `accessibility` 웹 접근성, `prototype` 프로토타입. 종류마다 색이 다릅니다. 여러 개면 `['build', 'operation']`처럼 적습니다. |
-| `repo` | `projects.ts`의 작업물 아이디(`repo`). 넣으면 눌러서 작업물 상세를 엽니다. `hidden` 작업물은 열리지 않습니다. |
 | `group` | 여러 곳을 한 줄로 묶습니다. 누르면 목록이 펼쳐집니다. |
 | `outsource` | 다니던 회사가 아닌 곳에서 받은 일이면 그 업체 이름을 적습니다. 제목 옆에 "외주 · 업체 이름"이 붙습니다. |
 
@@ -201,15 +209,39 @@ Figma 편집 화면의 배치에 GitHub식 아이디, 공개 표시, 기술 태�
 
 ## 7. 썸네일 만드는 방식
 
-1. Chrome을 자동으로 조작하는 `puppeteer-core`로 대표 화면을 엽니다. 파일 목록 화면이면 안쪽 페이지 주소를 직접 지정합니다.
-2. 1440×900 크기로 열고 5초 기다립니다. 화면이 잘리는 `11st`는 1680×1050으로 엽니다.
-3. "닫기" 버튼을 눌러 팝업을 닫고 캡처합니다.
-4. 1120×700 크기의 WebP로 바꿔 `public/thumbs`에 넣습니다.
+`scripts/thumbs.mjs`가 썸네일을 자동으로 캡처합니다. `npm run dev`를 켤 때와 `npm run add` 끝에 저절로 실행되고, `npm run thumbs`로 직접 실행할 수도 있습니다.
 
+**캡처하는 작업물**
+
+- 공개 작업물(`isPublic: true`) 중 `thumb`가 비어 있고 `public/thumbs/아이디.webp` 파일도 없는 것만 캡처합니다.
+- 이미 썸네일이 있는 작업물은 건드리지 않습니다.
+- 비공개 작업물은 링크가 있어도 캡처하지 않습니다. 공개로 바꾸면 다음 실행 때 캡처합니다.
+
+**찍는 화면 (앞의 것이 우선)**
+
+1. `preview`: 직접 지정한 화면
+2. `url`: 작업물 링크. 파일 목록 화면이면 그 안의 `index.html`(없으면 `main.html`)로 들어가서 찍습니다.
+3. `site`: 운영 사이트
+
+셋 다 없거나 열리지 않으면 "썸네일 없음"으로 표시합니다.
+
+**캡처 순서**
+
+1. Chrome을 자동으로 조작하는 `puppeteer-core`로 1440×900 크기로 열고 5초 기다립니다.
+2. "닫기" 버튼을 눌러 팝업을 닫고 캡처합니다.
+3. 1120×700(16:10) WebP로 줄여 `public/thumbs/아이디.webp`에 저장하고, `projects.ts`에 `thumb`를 적습니다.
+
+- Chrome은 기본 설치 경로에서 찾습니다. 다른 곳에 있으면 `CHROME_PATH` 환경 변수에 경로를 넣습니다. Chrome이 없으면 캡처만 건너뛰고 개발 서버는 그대로 켜집니다.
+- 자동으로 고른 화면이 마음에 안 들면 `preview`에 주소를 적고 `npm run thumbs -- 아이디`로 다시 찍습니다.
+- 직접 만든 이미지를 쓰려면 **16:10 비율 WebP**로 `public/thumbs`에 넣고 `thumb`에 파일 이름을 적습니다.
+
+**지금 썸네일의 출처**
+
+- 대부분 GitHub Pages 작업물 화면을 캡처했습니다. 화면이 잘리는 `11st`는 1680×1050으로 찍었습니다.
 - Pages가 없는 `kchipsrnd`는 복사본을 빌드해서 캡처했습니다.
-- `scipia`, `dwHomeplusOrderApp`은 이전 포트폴리오 썸네일(400×250으로 자름)을 썼습니다.
+- `hy`는 운영 사이트(`site`) 화면을 캡처했습니다.
+- `scipia`, `dwHomeplusOrderApp`, `prolighting`은 이전 포트폴리오 썸네일(400×250으로 자름)을 썼습니다.
 - `liveSeoul`은 `liveSeoul_Live` 썸네일을 함께 씁니다.
-- 캡처 도구는 이 프로젝트에 들어 있지 않습니다. 직접 만들 때는 화면을 캡처해 **16:10 비율 WebP**로 저장하면 됩니다.
 
 ## 8. 작업 순서
 
@@ -266,7 +298,8 @@ git push
 | Node 버전 경고나 오류 | `node -v`가 24인지 확인합니다. |
 | 타입이나 자동 완성 오류 | `npx nuxt prepare`를 실행합니다. |
 | 썸네일이 안 보임 | `thumb` 값과 파일 이름의 대소문자가 같은지 확인합니다. |
-| 자물쇠 그림이 나옴 | `thumb` 값이 비어 있습니다. |
+| 자물쇠 그림이 나옴 | 비공개 작업물에 `thumb`가 비어 있습니다. 비공개는 자동 캡처하지 않습니다. |
+| "썸네일 없음"이 나옴 | 공개 작업물인데 `url`, `site`, `preview`가 없거나 화면이 열리지 않았습니다. 링크를 넣고 `npm run thumbs`를 실행합니다. |
 | 배포 후 스타일이 안 나옴 | `nuxt.config.ts`의 `baseURL`이 저장소 이름과 같은지 확인합니다. |
 | Actions가 `npm ci`에서 실패 | `package-lock.json`을 commit했는지 확인합니다. |
 | push했는데 사이트가 그대로 | Actions 탭에서 성공했는지 보고, `Ctrl + F5`로 새로고침합니다. |

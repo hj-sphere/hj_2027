@@ -1,4 +1,8 @@
-// 경력: 최신순으로 적는다 (회사도, 회사 안의 작업도)
+// 경력: 회사와 그때 한 일
+// 작업물(projects.ts)에 기간(period)이 있으면 그 기간에 다닌 회사에 자동으로 들어간다
+// 여기에는 회사 정보와, 작업물 페이지가 없는 일(유지보수, 웹 접근성 인증 등)만 적는다
+import { visibleProjects } from './projects'
+
 export type Kind = 'build' | 'operation' | 'accessibility' | 'prototype'
 
 export const kindLabel: Record<Kind, string> = {
@@ -53,14 +57,14 @@ export interface Era {
   items: HistoryItem[]
 }
 
-export const eras: Era[] = [
+// 회사는 최신순으로 적는다. 작업물이 아닌 일만 items에 적는다
+const companies: Era[] = [
   {
     company: '(주)더피프티원',
     period: '2026.01 - 현재',
     type: '정직원',
     current: true,
     items: [
-      { date: '2026.04 - 2026.07', title: '반도체협회 홈페이지 리뉴얼', kind: 'build', repo: 'kchipsrnd', outsource: '(주)스마트레인' },
       { date: '2026.01 - 현재', title: '롯데면세점 운영/유지보수', kind: 'operation' },
     ],
   },
@@ -76,34 +80,17 @@ export const eras: Era[] = [
     company: '(주)피씨엔',
     period: '2022.02 - 2024.12',
     type: '프리랜서',
-    items: [
-      { date: '2023.05 - 2024.11', title: '차세대 형사사법정보시스템 구축 (모바일 KICS)', kind: 'build', repo: 'kics' },
-      { date: '2023.04 - 2023.07', title: 'MICE 미팅 사용자', kind: 'build', repo: 'mice-meeting' },
-      { date: '2023.02 - 2023.04', title: 'MICE산업지식활용게시판', kind: 'build', repo: 'mice-front' },
-      { date: '2023.02 - 2023.03', title: '메타버스 빌더 웹 대시보드', kind: 'build', repo: 'mice-admin' },
-      { date: '2022.09 - 2022.11', title: '경기주거포털 메인 개편', kind: 'build', repo: 'housing_gg' },
-      { date: '2022.04 - 2022.11', title: '라이브서울 홈페이지 리뉴얼', kind: 'build', repo: 'liveSeoul_Live' },
-      { date: '2022.03 - 2022.05', title: '위플즈 IR', kind: 'build', repo: 'weeples_IR' },
-      { date: '2022.02 - 2022.04', title: '위플즈 프리랜서 플랫폼 구축', kind: 'build', repo: 'weeples' },
-    ],
+    items: [],
   },
   {
     company: '(주)피씨엔',
     period: '2019.01 - 2022.01',
     type: '정직원',
     items: [
-      { date: '2022.01', title: '이대목동병원 개방형실험실 구축', kind: 'build', repo: 'HBIC' },
       { date: '2021.07 - 2021.08', title: '정책 자금 원스톱 서비스(정부24) 프로토타이핑', kind: 'prototype' },
-      { date: '2021.03 - 2021.12', title: '삼성서울병원 생명위기 평가도구', kind: 'build', repo: 'LifeCrisisAssessment' },
-      { date: '2020.11 - 2020.12', title: '원자력병원 호스피스 센터 구축', kind: 'build', repo: 'kcch_hospice' },
       { date: '2020.11', title: '2021년 원자력병원 웹 접근성 인증 취득', kind: 'accessibility' },
-      { date: '2020.05 - 2020.08', title: 'Tworld 마인크래프트 코딩교실 이벤트', kind: 'build', repo: 'minecraft' },
-      { date: '2020.04 - 2020.07', title: '농심 태경농산 구축', kind: 'build', repo: 'Taekyung' },
       { date: '2019.11 - 2019.12', title: '2020년 원자력병원 웹 접근성 인증 취득', kind: 'accessibility' },
       { date: '2019.11 - 2019.12', title: '2020년 국립과천과학관 웹 접근성 인증 취득', kind: 'accessibility' },
-      { date: '2019.05 - 2019.10', title: '국립과천과학관 메인·자료실 개편', kind: 'build', repo: 'scipia' },
-      { date: '2019.03 - 2019.05', title: '동원 홈플러스 주문 하이브리드 앱', kind: 'build', repo: 'dwHomeplusOrderApp' },
-      { date: '2019.01 - 2019.02', title: '11번가 내부운영관리 CMS 구축', kind: 'build', repo: '11st' },
       {
         date: '2019.01 - 2022.01',
         title: '동원그룹 계열사 웹사이트 운영/유지보수',
@@ -122,8 +109,20 @@ export const eras: Era[] = [
     company: '(주)프로라이팅',
     period: '2015.10 - 2018.07',
     type: '정직원',
-    items: [
-      { date: '2015.10 - 2018.07', title: '(주)프로라이팅 홈페이지 운영 및 리뉴얼', kind: ['build', 'operation'], repo: 'prolighting' },
-    ],
+    items: [],
   },
 ]
+
+// 작업물을 경력 항목으로 바꾼다 (기간이 있는 것만)
+const projectItems = visibleProjects
+  .filter(p => p.period)
+  .map(p => ({ item: { date: p.period!, title: p.title, kind: p.kind ?? 'build', repo: p.repo, outsource: p.outsource } as HistoryItem, from: spanOf(p.period!).from }))
+
+/** 화면에 보일 경력: 작업물을 시작한 달이 들어가는 회사에 넣고, 시작이 늦은 순으로 정렬한다 */
+export const eras: Era[] = companies.map((era) => {
+  const { from, to } = spanOf(era.period)
+  const fromProjects = projectItems.filter(p => p.from >= from && p.from <= to).map(p => p.item)
+  // 시작 달이 같으면 작업물이 먼저 온다 (정렬은 순서를 유지한다)
+  const items = [...fromProjects, ...era.items].sort((a, b) => spanOf(b.date).from - spanOf(a.date).from)
+  return { ...era, items }
+})

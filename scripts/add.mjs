@@ -50,7 +50,7 @@ const open = await ask('공개할까요? (y/n)', { fallback: 'y', check: s => /^
 const isPublic = open.toLowerCase() === 'y'
 const url = await ask('작업물 보기 링크', { check: isUrl })
 const site = await ask('운영 사이트 주소', { check: isUrl })
-const thumb = await ask('썸네일 파일 이름 (.webp 빼고)')
+const thumb = await ask('썸네일 파일 이름 (.webp 빼고. 비우면 공개 작업물은 자동 캡처)')
 rl.close()
 
 const fields = [
@@ -75,3 +75,6 @@ writeFileSync(file, source.replace(marker, () => `${marker}\n${entry}`))
 console.log(`\n추가했습니다: ${title}`)
 if (thumb && !existsSync(new URL(`../public/thumbs/${thumb.replace(/\.webp$/i, '')}.webp`, import.meta.url)))
   console.log(`썸네일이 아직 없습니다. public/thumbs/${thumb.replace(/\.webp$/i, '')}.webp 파일을 넣어 주세요.`)
+
+// 썸네일을 비워 두었으면 바로 캡처한다
+if (!thumb && isPublic) await import('./thumbs.mjs')

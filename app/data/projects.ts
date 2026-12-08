@@ -1,11 +1,17 @@
+import type { Kind } from './history'
+
 export interface Project {
   /** 작업물 구분용 아이디 (영문). 저장소가 있으면 보통 저장소 이름과 같다 */
   repo: string
   title: string
   desc: string
   year: number
-  /** 전체 수행 기간 */
+  /** 전체 수행 기간. 있으면 이 기간에 다닌 회사의 경력에 자동으로 들어간다 */
   period?: string
+  /** 경력에 보일 종류. 없으면 구축. 여러 개면 ['build', 'operation']처럼 적는다 */
+  kind?: Kind | Kind[]
+  /** 다니던 회사가 아닌 곳에서 받은 일이면 그 업체 이름. 경력에 "외주 · 업체 이름"으로 표시한다 */
+  outsource?: string
   /** 퍼블리싱 기간 */
   publishing?: string
   /** 기간을 저장소 커밋 날짜에서 가져왔으면 true */
@@ -22,8 +28,10 @@ export interface Project {
   url?: string
   /** 운영 사이트 링크. 없으면 버튼이 나오지 않는다 */
   site?: string
-  /** public/thumbs 파일 이름 */
+  /** public/thumbs 파일 이름. 비워 두면 npm run dev 때 자동으로 캡처해서 채운다 (공개 작업물만) */
   thumb?: string
+  /** 썸네일로 찍을 화면 주소. 자동으로 고른 화면이 마음에 안 들 때만 적는다 */
+  preview?: string
 }
 
 const pages = (path: string) => `https://hj-sphere.github.io/${path}`
@@ -31,12 +39,27 @@ const pages = (path: string) => `https://hj-sphere.github.io/${path}`
 // 최신순
 export const projects: Project[] = [
   {
+    repo: 'hy',
+    title: '한국야구르트 균주소개 이벤트',
+    desc: '균주소개 인트로 페이지 및 균주번호 서브 페이지 퍼블리싱',
+    year: 2026,
+    period: '2026.02 - 2026.05',
+    // publishing: '2026.02 - 2026.05',
+    outsource: '(주)스마트레인',
+    stack: ['Vue', 'Nuxt'],
+    isPublic: true,
+    hidden: false,
+    site: 'https://www.hy.co.kr/assets/strain-numbers/introduce',
+    thumb: 'hy',
+  },
+  {
     repo: 'kchipsrnd',
     title: '반도체협회 홈페이지 리뉴얼',
     desc: '반도체협회 홈페이지 리뉴얼',
     year: 2026,
     period: '2026.04 - 2026.07',
     // publishing: '2026.05 - 2026.06',
+    outsource: '(주)스마트레인',
     stack: ['gulp', 'Tailwind CSS'],
     isPublic: true,
     hidden: false,
@@ -176,7 +199,7 @@ export const projects: Project[] = [
     title: '이대목동병원 개방형실험실 구축',
     desc: '이대목동 개방형실험실 구축',
     year: 2022,
-    period: '2022.01 - 2022.01',
+    period: '2022.01',
     isPublic: true,
     hidden: false,
     url: pages('HBIC/html/index.html'),
@@ -280,6 +303,7 @@ export const projects: Project[] = [
     desc: '(주)프로라이팅 홈페이지 운영과 리뉴얼. 솔루션 이전, 홈페이지 전체 리뉴얼',
     year: 2017,
     period: '2015.10 - 2018.07',
+    kind: ['build', 'operation'],
     stack: ['영카트', 'WISA'],
     isPublic: true,
     hidden: false,

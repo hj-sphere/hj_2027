@@ -26,10 +26,8 @@ defineEmits<{ close: [] }>()
       </dl>
       <div class="space-y-2">
         <a v-if="project.url" :href="project.url" target="_blank" rel="noopener" class="flex h-11 items-center justify-center gap-2 rounded-lg bg-accent font-semibold text-on-accent">작업물 보기 <AppIcon name="out" /></a>
-        <p v-else class="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-hover px-3 text-sm text-sub">
-          <template v-if="!project.isPublic"><AppIcon name="lock" /> 비공개 작업물입니다</template>
-          <template v-else>공개된 페이지가 없습니다</template>
-        </p>
+        <!-- 작업물 링크가 없으면: 비공개는 안내 문구, 공개는 버튼 자리를 비운다 -->
+        <p v-else-if="!project.isPublic" class="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-hover px-3 text-sm text-sub"><AppIcon name="lock" /> 비공개 작업물입니다</p>
         <a v-if="project.site" :href="project.site" target="_blank" rel="noopener" class="flex h-11 items-center justify-center gap-2 rounded-lg border border-line text-sm hover:bg-hover">운영 사이트 <AppIcon name="out" /></a>
       </div>
     </div>
