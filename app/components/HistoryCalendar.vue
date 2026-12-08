@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 경력 세로 달력형: 위에서 아래로 달이 흐르고, 긴 작업은 옆 레인에 세로 막대로 그린다
 // 작업이 몰린 달은 칸이 길어지고, 아무 일도 없는 달은 접힌다
-import { eras, kindLabel, type Era, type HistoryItem, type Kind } from '~/data/history'
+import { eras, kindLabel, monthsOf, spanOf, type Era, type HistoryItem, type Kind } from '~/data/history'
 import { visibleProjects } from '~/data/projects'
 
 const { selectedRepo } = usePortfolio()
@@ -11,26 +11,8 @@ const kinds = Object.keys(kindLabel) as Kind[]
 const color = (kind: Kind) => ({ '--k': `var(--k-${kind})` })
 const kindsOf = (it: HistoryItem) => [it.kind].flat()
 
-// 날짜 글자를 달 번호로 바꾼다 (2015년 1월 = 2015 * 12)
-const now = new Date()
-const thisMonth = now.getFullYear() * 12 + now.getMonth()
-function toMonth(text: string, isEnd: boolean) {
-  if (text.includes('현재')) return thisMonth
-  const [, y, m] = text.match(/(\d{4})(?:\.(\d{1,2}))?/) ?? []
-  if (!y) return thisMonth
-  // 달이 없으면 (예: '2022') 시작은 1월, 끝은 12월로 본다
-  return Number(y) * 12 + (m ? Number(m) - 1 : isEnd ? 11 : 0)
-}
-function span(date: string) {
-  const [a, b = a] = date.split(' - ')
-  return { from: toMonth(a!, false), to: toMonth(b!, true) }
-}
-// 기간 옆에 붙는 개월 수. 달이 적혀 있지 않은 기간은 붙이지 않는다
-function months(it: HistoryItem) {
-  if (!it.date.includes('.')) return ''
-  const { from, to } = span(it.date)
-  return `${to - from + 1}개월`
-}
+const span = spanOf
+const months = (it: HistoryItem) => monthsOf(it.date)
 
 interface Bar { it: HistoryItem; key: string; from: number; to: number; lane: number; top: number; bottom: number; ongoing: boolean }
 type Row = { month: number; showYear: boolean } | { month: null }

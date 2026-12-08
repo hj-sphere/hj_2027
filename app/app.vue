@@ -14,7 +14,8 @@ const filters: { key: Filter, label: string, count: number }[] = [
 // 화면에서 숨긴 영역. true로 바꾸면 다시 보인다
 const show = {
   cards: false, // 가운데 작업물 카드 목록 (필터, 검색 포함)
-  calendar: true, // 경력: true면 세로 달력형, false면 기존 타임라인형
+  // 경력 모양: 'gantt' 가로 막대형, 'calendar' 세로 달력형, 'timeline' 처음 만든 타임라인형
+  history: 'gantt' as 'gantt' | 'calendar' | 'timeline',
 }
 const sheet = ref<HTMLElement | null>(null)
 const isDesktop = ref(true)
@@ -112,7 +113,7 @@ onUnmounted(() => {
             <div class="relative bg-panel px-5 py-8 ring-2 ring-accent sm:px-10 sm:py-12">
               <SelectionHandles />
               <h1 class="text-[clamp(1.75rem,3.5vw,2.75rem)] font-extrabold leading-[1.2] tracking-tight">{{ profile.role }} <span class="text-accent">포트폴리오</span></h1>
-              <p class="mt-4 max-w-xl leading-relaxed text-sub"><strong class="hl">구축</strong>부터 <strong class="hl">운영</strong>, <strong class="hl">웹 접근성</strong> 인증까지 다양한 프로젝트 경험을 바탕으로<br>고객사 니즈에 맞춘 <strong class="hl">UI</strong>를 구현하고 최적의 <strong class="hl">UX</strong>를 제공합니다.</p>
+              <p class="mt-4 max-w-xl leading-relaxed text-sub"><strong class="hl">구축</strong>부터 <strong class="hl">운영</strong>, <strong class="hl">웹 접근성</strong> 인증까지 다양한 프로젝트 경험을 바탕으로<br>고객의 니즈에 맞춘 <strong class="hl">UI</strong>를 구현하고 최적의 <strong class="hl">UX</strong>를 제공합니다.</p>
 
               <!-- 일하는 방식, 사용 기술 -->
               <div class="mt-8 grid gap-8 border-t border-line pt-8 md:grid-cols-2 md:gap-10">
@@ -149,7 +150,8 @@ onUnmounted(() => {
           <section id="history" class="scroll-mt-16 pt-14 lg:scroll-mt-6" aria-labelledby="history-title">
             <p class="mb-1.5 flex items-center gap-1.5 font-mono text-xs text-sub"><AppIcon name="frame" class="size-3!" />Career</p>
             <div class="border border-line bg-panel px-5 py-8 sm:px-10 sm:py-12">
-              <HistoryCalendar v-if="show.calendar" />
+              <HistoryGantt v-if="show.history === 'gantt'" />
+              <HistoryCalendar v-else-if="show.history === 'calendar'" />
               <HistoryTimeline v-else />
             </div>
           </section>

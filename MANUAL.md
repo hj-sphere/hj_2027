@@ -103,7 +103,7 @@ Figma 편집 화면의 배치에 GitHub식 아이디, 공개 표시, 기술 태�
 | 이름 | 영역 |
 |---|---|
 | `cards` | 가운데 작업물 카드 목록 (필터, 검색 포함) |
-| `calendar` | 경력 모양. `true`면 세로 달력형(`HistoryCalendar.vue`), `false`면 예전 타임라인형(`HistoryTimeline.vue`) |
+| `history` | 경력 모양. `'gantt'` 가로 막대형(`HistoryGantt.vue`), `'calendar'` 세로 달력형(`HistoryCalendar.vue`), `'timeline'` 처음 만든 타임라인형(`HistoryTimeline.vue`) |
 
 왼쪽 목록에서 작업을 누르면 카드 목록을 보여 줘도 경력 쪽으로 스크롤합니다.
 

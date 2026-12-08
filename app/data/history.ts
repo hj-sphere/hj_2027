@@ -21,6 +21,28 @@ export interface HistoryItem {
   outsource?: string
 }
 
+// 기간 글자를 달 번호로 바꾼다 (2015년 1월 = 2015 * 12). '현재'는 이번 달
+const now = new Date()
+export const thisMonth = now.getFullYear() * 12 + now.getMonth()
+function toMonth(text: string, isEnd: boolean) {
+  if (text.includes('현재')) return thisMonth
+  const [, y, m] = text.match(/(\d{4})(?:\.(\d{1,2}))?/) ?? []
+  if (!y) return thisMonth
+  // 달이 없으면 (예: '2022') 시작은 1월, 끝은 12월로 본다
+  return Number(y) * 12 + (m ? Number(m) - 1 : isEnd ? 11 : 0)
+}
+/** '2023.05 - 2024.11' → 시작 달, 끝 달 */
+export function spanOf(date: string) {
+  const [a, b = a] = date.split(' - ')
+  return { from: toMonth(a!, false), to: toMonth(b!, true) }
+}
+/** 기간의 개월 수. 달이 적혀 있지 않으면 빈 글자 */
+export function monthsOf(date: string) {
+  if (!date.includes('.')) return ''
+  const { from, to } = spanOf(date)
+  return `${to - from + 1}개월`
+}
+
 export interface Era {
   company: string
   period: string
