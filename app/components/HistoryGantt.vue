@@ -320,7 +320,16 @@ onUnmounted(() => {
 .ready .leader:not(.is-in) { opacity: 0; }
 
 /* 축 */
-.axis { position: relative; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: .6875rem; line-height: 1; white-space: nowrap; }
+.axis { position: relative; background: var(--panel); border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: .6875rem; line-height: 1; white-space: nowrap; }
+/* 좁은 화면만: 스크롤해도 연도 줄이 상단 머리글(3.5rem) 아래에 붙어 있다 (회사 구간 안에서만)
+   축 아래 여백(4rem)만큼 일찍 풀린다. 마지막 줄이 축 밑으로 들어올 때 축도 같이 밀려 올라간다
+   그 여백은 바로 아래 작업 목록에 같은 만큼 음수 여백을 줘서 화면에서는 없앤다 */
+@container (width < 40rem) {
+  .axis { position: sticky; top: 3.5rem; z-index: 3; margin-bottom: 4rem; }
+  .rows { margin-top: -4rem; }
+}
+/* 1024px 이상은 머리글 밖의 가운데 영역이 스크롤되므로 (가운데가 좁아 모바일 배치일 때) 맨 위에 붙는다 */
+@media (min-width: 1024px) { .axis { top: 0; } }
 .years, .months { position: relative; }
 .years { height: 1.25rem; }
 .tick { position: absolute; bottom: .25rem; padding-left: .25rem; border-left: 1px solid var(--line); font-weight: 700; color: var(--accent); }
