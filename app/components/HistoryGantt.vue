@@ -291,16 +291,17 @@ onUnmounted(() => {
 
 /* 좁은 화면: 작업마다 막대 한 줄 + 이름 한 줄 */
 .lanes { display: none; position: relative; margin-top: .75rem; }
-.row { position: relative; padding-top: .875rem; border-bottom: 1px dashed color-mix(in srgb, var(--line) 70%, transparent); }
-.track { position: relative; height: .5rem; }
-.label { position: relative; margin-top: .375rem; }
+/* 이름이 위, 막대가 아래. 줄 사이 점선은 잘 보이도록 글자색을 섞어 밝게 */
+.row { position: relative; display: flex; flex-direction: column; padding: .625rem 0 .875rem; border-bottom: 1px dashed color-mix(in srgb, var(--sub) 40%, transparent); }
+.track { position: relative; order: 2; height: .5rem; margin-top: .375rem; }
+.label { position: relative; }
 .label .card { padding: .375rem .625rem; }
 
 /* 넓은 화면: 막대는 위에 모으고, 이름은 막대 시작점 아래로 옮긴다 */
 @container (min-width: 40rem) {
   .lanes { display: block; }
   .rows { margin-top: .75rem; }
-  .row { padding-top: 0; border-bottom: 0; }
+  .row { padding: 0; border-bottom: 0; }
   .row .track { display: none; }
   /* 이름 칸은 바탕색을 깔아서, 뒤로 지나가는 다른 연결선을 가린다 */
   /* 이름 칸은 글자 길이만큼만 차지한다 (꽉 채우면 뒤로 지나가는 연결선이 줄마다 끊겨 보인다) */
